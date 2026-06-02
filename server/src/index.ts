@@ -3,6 +3,8 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import authRoutes from './routes/auth.routes';
 import jobRoutes from './routes/job.routes';
+import profileRoutes from './routes/profile.routes';
+import applicationRoutes from './routes/application.routes';
 
 dotenv.config();
 
@@ -17,6 +19,8 @@ app.get('/api/v1/health', (_req, res) => {
 
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/jobs', jobRoutes);
+app.use('/api/v1/profiles', profileRoutes);
+app.use('/api/v1/applications', applicationRoutes);
 
 const PORT = process.env.PORT || 5000;
 
