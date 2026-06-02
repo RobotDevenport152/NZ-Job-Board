@@ -252,4 +252,20 @@ describe('GET /api/v1/applications/job/:jobId', () => {
       .set('Authorization', `Bearer ${candidateToken}`);
     expect(res.status).toBe(403);
   });
+
+  it("employer cannot view applications for another employer's job → 403 (IDOR guard)", async () => {
+    const owner = await registerAndGetToken('emp_owner@test.com', 'employer');
+    const intruder = await registerAndGetToken('emp_intruder@test.com', 'employer');
+
+    const jobRes = await request(app)
+      .post('/api/v1/jobs')
+      .set('Authorization', `Bearer ${owner}`)
+      .send(validJob);
+    const jobId = jobRes.body.data._id as string;
+
+    const res = await request(app)
+      .get(`/api/v1/applications/job/${jobId}`)
+      .set('Authorization', `Bearer ${intruder}`);
+    expect(res.status).toBe(403);
+  });
 });
