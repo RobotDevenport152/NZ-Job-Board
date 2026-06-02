@@ -46,6 +46,19 @@ const CANDIDATE_STATUS_LABELS: Record<CandidateVisaStatus, string> = {
   [CandidateVisaStatus.VISITOR_VISA]:                'Visitor Visa',
 };
 
+const CANDIDATE_COMPATIBLE_JOBS: Record<CandidateVisaStatus, VisaEligibility[]> = {
+  [CandidateVisaStatus.CITIZEN]:                     [VisaEligibility.NZ_CITIZEN_PR, VisaEligibility.WORK_VISA, VisaEligibility.SPONSORSHIP, VisaEligibility.OPEN],
+  [CandidateVisaStatus.PERMANENT_RESIDENT]:          [VisaEligibility.NZ_CITIZEN_PR, VisaEligibility.WORK_VISA, VisaEligibility.SPONSORSHIP, VisaEligibility.OPEN],
+  [CandidateVisaStatus.WORK_VISA_OPEN]:              [VisaEligibility.WORK_VISA, VisaEligibility.SPONSORSHIP, VisaEligibility.OPEN],
+  [CandidateVisaStatus.WORK_VISA_EMPLOYER_SPECIFIC]: [VisaEligibility.SPONSORSHIP, VisaEligibility.OPEN],
+  [CandidateVisaStatus.STUDENT_VISA]:                [VisaEligibility.OPEN],
+  [CandidateVisaStatus.VISITOR_VISA]:                [VisaEligibility.OPEN],
+};
+
+export function getCompatibleVisaRequirements(status: CandidateVisaStatus): VisaEligibility[] {
+  return CANDIDATE_COMPATIBLE_JOBS[status];
+}
+
 export function checkEligibility(
   jobRequirement: VisaEligibility,
   candidateStatus: CandidateVisaStatus

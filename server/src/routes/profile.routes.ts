@@ -15,6 +15,6 @@ const router = Router();
 router.get('/me', authenticate, requireRole('candidate'), getMyProfileController);
 
 router.post('/', authenticate, requireRole('candidate'), validate(UpsertProfileSchema), upsertProfileController);
-router.get('/:id', authenticate, getProfileByIdController);
+router.get('/:id', authenticate, requireRole('employer'), getProfileByIdController);
 
 export default router;

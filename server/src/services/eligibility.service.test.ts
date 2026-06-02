@@ -1,4 +1,4 @@
-import { checkEligibility } from './eligibility.service';
+import { checkEligibility, getCompatibleVisaRequirements } from './eligibility.service';
 import { CandidateVisaStatus, VisaEligibility } from '../types/visa';
 
 // ─── NZ_CITIZEN_PR jobs ───────────────────────────────────────────────────────
@@ -191,5 +191,51 @@ describe('checkEligibility — reason string format', () => {
     expect(checkEligibility(VisaEligibility.NZ_CITIZEN_PR, CandidateVisaStatus.WORK_VISA_OPEN).reason).not.toBeNull();
     expect(checkEligibility(VisaEligibility.WORK_VISA, CandidateVisaStatus.STUDENT_VISA).reason).not.toBeNull();
     expect(checkEligibility(VisaEligibility.SPONSORSHIP, CandidateVisaStatus.STUDENT_VISA).reason).not.toBeNull();
+  });
+});
+
+// ─── getCompatibleVisaRequirements ───────────────────────────────────────────
+describe('getCompatibleVisaRequirements', () => {
+  it('CITIZEN returns all 4 visa types', () => {
+    const result = getCompatibleVisaRequirements(CandidateVisaStatus.CITIZEN);
+    expect(result).toHaveLength(4);
+    expect(result).toContain(VisaEligibility.NZ_CITIZEN_PR);
+    expect(result).toContain(VisaEligibility.WORK_VISA);
+    expect(result).toContain(VisaEligibility.SPONSORSHIP);
+    expect(result).toContain(VisaEligibility.OPEN);
+  });
+
+  it('PERMANENT_RESIDENT returns all 4 visa types', () => {
+    const result = getCompatibleVisaRequirements(CandidateVisaStatus.PERMANENT_RESIDENT);
+    expect(result).toHaveLength(4);
+    expect(result).toContain(VisaEligibility.NZ_CITIZEN_PR);
+  });
+
+  it('WORK_VISA_OPEN returns [WORK_VISA, SPONSORSHIP, OPEN]', () => {
+    const result = getCompatibleVisaRequirements(CandidateVisaStatus.WORK_VISA_OPEN);
+    expect(result).toHaveLength(3);
+    expect(result).toContain(VisaEligibility.WORK_VISA);
+    expect(result).toContain(VisaEligibility.SPONSORSHIP);
+    expect(result).toContain(VisaEligibility.OPEN);
+    expect(result).not.toContain(VisaEligibility.NZ_CITIZEN_PR);
+  });
+
+  it('WORK_VISA_EMPLOYER_SPECIFIC returns [SPONSORSHIP, OPEN]', () => {
+    const result = getCompatibleVisaRequirements(CandidateVisaStatus.WORK_VISA_EMPLOYER_SPECIFIC);
+    expect(result).toHaveLength(2);
+    expect(result).toContain(VisaEligibility.SPONSORSHIP);
+    expect(result).toContain(VisaEligibility.OPEN);
+  });
+
+  it('STUDENT_VISA returns [OPEN] only', () => {
+    const result = getCompatibleVisaRequirements(CandidateVisaStatus.STUDENT_VISA);
+    expect(result).toHaveLength(1);
+    expect(result).toContain(VisaEligibility.OPEN);
+  });
+
+  it('VISITOR_VISA returns [OPEN] only', () => {
+    const result = getCompatibleVisaRequirements(CandidateVisaStatus.VISITOR_VISA);
+    expect(result).toHaveLength(1);
+    expect(result).toContain(VisaEligibility.OPEN);
   });
 });

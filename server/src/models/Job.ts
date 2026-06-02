@@ -37,6 +37,9 @@ const jobSchema = new Schema<IJob>(
   { timestamps: true }
 );
 
-jobSchema.index({ visaEligibility: 1, location: 1, status: 1 });
+jobSchema.index({ title: 'text', company: 'text', description: 'text' });
+jobSchema.index({ status: 1, visaEligibility: 1, location: 1 });
+jobSchema.index({ status: 1, visaEligibility: 1, experienceLevel: 1 });
+jobSchema.index({ status: 1, visaEligibility: 1, remote: 1 });
 
 export const Job = model<IJob, Model<IJob>>('Job', jobSchema);
