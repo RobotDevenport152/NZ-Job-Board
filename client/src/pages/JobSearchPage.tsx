@@ -16,10 +16,7 @@ const VISA_LABELS: Record<string, string> = {
 };
 
 const EXPERIENCE_LABELS: Record<string, string> = {
-  graduate: 'Graduate',
-  junior: 'Junior',
-  mid: 'Mid-level',
-  senior: 'Senior',
+  graduate: 'Graduate', junior: 'Junior', mid: 'Mid-level', senior: 'Senior',
 };
 
 const NZ_CITIES = ['Auckland', 'Wellington', 'Christchurch', 'Hamilton', 'Tauranga', 'Dunedin'];
@@ -27,21 +24,29 @@ const NZ_CITIES = ['Auckland', 'Wellington', 'Christchurch', 'Hamilton', 'Tauran
 function Skeleton() {
   return (
     <div className="space-y-3">
-      {[...Array(5)].map((_, i) => (
-        <div key={i} className="bg-white border border-gray-200 rounded-lg p-5 animate-pulse">
-          <div className="flex justify-between mb-3">
-            <div className="space-y-2 flex-1 mr-4">
-              <div className="h-4 bg-gray-200 rounded w-3/4" />
-              <div className="h-3 bg-gray-100 rounded w-1/2" />
+      {[...Array(6)].map((_, i) => (
+        <div key={i} className="bg-white rounded-xl border border-gray-200 p-5 animate-pulse flex gap-4">
+          <div className="w-12 h-12 rounded-xl bg-gray-200 shrink-0" />
+          <div className="flex-1 space-y-2">
+            <div className="h-4 bg-gray-200 rounded w-2/3" />
+            <div className="h-3 bg-gray-100 rounded w-1/3" />
+            <div className="flex gap-2 mt-3">
+              <div className="h-5 w-16 bg-gray-100 rounded-md" />
+              <div className="h-5 w-20 bg-gray-100 rounded-md" />
+              <div className="h-5 w-14 bg-gray-100 rounded-md" />
             </div>
-            <div className="h-5 w-32 bg-gray-100 rounded-full" />
-          </div>
-          <div className="flex gap-2">
-            <div className="h-5 w-16 bg-gray-100 rounded" />
-            <div className="h-5 w-20 bg-gray-100 rounded" />
           </div>
         </div>
       ))}
+    </div>
+  );
+}
+
+function FilterSection({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="border-b border-gray-100 pb-5">
+      <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">{title}</p>
+      {children}
     </div>
   );
 }
@@ -51,7 +56,8 @@ export function JobSearchPage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [keyword, setKeyword] = useState(() => searchParams.get('keyword') ?? '');
-  const debouncedKeyword = useDebounce(keyword, 300);
+  const [heroKeyword, setHeroKeyword] = useState(keyword);
+  const debouncedKeyword = useDebounce(keyword, 350);
 
   const [result, setResult] = useState<SearchResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -109,185 +115,212 @@ export function JobSearchPage() {
     if (experienceLevel) params.experienceLevel = experienceLevel;
     if (remote) params.remote = true;
     if (showAll) params.showAll = true;
-
     searchJobs(params as Parameters<typeof searchJobs>[0])
       .then((res) => setResult(res.data as unknown as SearchResponse))
       .catch(() => setResult(null))
       .finally(() => setLoading(false));
   }, [searchParams]);
 
-  const activeFilters: { label: string; clear: () => void }[] = [
-    ...(location ? [{ label: `📍 ${location}`, clear: () => setParam('location', '') }] : []),
+  const handleHeroSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    setKeyword(heroKeyword);
+  };
+
+  const activeFilters = [
+    ...(location ? [{ label: location, clear: () => setParam('location', '') }] : []),
     ...(visaFilter ? [{ label: VISA_LABELS[visaFilter] ?? visaFilter, clear: () => setParam('visaFilter', '') }] : []),
     ...(experienceLevel ? [{ label: EXPERIENCE_LABELS[experienceLevel] ?? experienceLevel, clear: () => setParam('experienceLevel', '') }] : []),
-    ...(remote ? [{ label: 'Remote only', clear: () => toggleBool('remote', false) }] : []),
+    ...(remote ? [{ label: 'Remote', clear: () => toggleBool('remote', false) }] : []),
   ];
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8">
-      <div className="mb-6">
-        <input
-          type="search"
-          value={keyword}
-          onChange={(e) => setKeyword(e.target.value)}
-          placeholder="Search jobs, companies, skills…"
-          className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-        />
-      </div>
-
-      <div className="flex gap-6">
-        <aside className="w-52 shrink-0 space-y-6">
-          {user?.role === 'candidate' && (
-            <div>
-              <p className="text-xs font-medium text-gray-400 uppercase tracking-wide mb-2">Visa Filter</p>
-              <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={!showAll}
-                  onChange={(e) => toggleBool('showAll', !e.target.checked)}
-                  className="rounded text-indigo-600 focus:ring-indigo-500"
-                />
-                Match my visa status
-              </label>
+    <div className="min-h-screen">
+      {/* Hero search bar */}
+      <div className="bg-[#0a3045] py-10 px-6">
+        <div className="max-w-6xl mx-auto">
+          <h1 className="text-2xl font-bold text-white mb-6">
+            Find your next role in New Zealand
+          </h1>
+          <form onSubmit={handleHeroSearch} className="flex gap-3">
+            <div className="flex-1 flex items-center bg-white rounded-xl px-4 gap-3 shadow-lg">
+              <svg className="w-5 h-5 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <input
+                type="search"
+                value={heroKeyword}
+                onChange={(e) => setHeroKeyword(e.target.value)}
+                placeholder="Job title, company, or skill"
+                className="flex-1 py-3.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none bg-transparent"
+              />
             </div>
-          )}
-
-          <div>
-            <p className="text-xs font-medium text-gray-400 uppercase tracking-wide mb-2">Visa Type</p>
-            <select
-              value={visaFilter}
-              onChange={(e) => setParam('visaFilter', e.target.value)}
-              className="w-full border border-gray-200 rounded-lg px-2.5 py-2 text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white"
-            >
-              <option value="">All types</option>
-              {Object.entries(VISA_LABELS).map(([val, label]) => (
-                <option key={val} value={val}>{label}</option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <p className="text-xs font-medium text-gray-400 uppercase tracking-wide mb-2">Location</p>
             <select
               value={location}
               onChange={(e) => setParam('location', e.target.value)}
-              className="w-full border border-gray-200 rounded-lg px-2.5 py-2 text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-indigo-500 bg-white"
+              className="bg-white rounded-xl px-4 py-3.5 text-sm text-gray-700 shadow-lg focus:outline-none focus:ring-2 focus:ring-brand-500 border-0 min-w-[160px]"
             >
-              <option value="">All locations</option>
+              <option value="">All of New Zealand</option>
               {NZ_CITIES.map((city) => (
                 <option key={city} value={city}>{city}</option>
               ))}
             </select>
-          </div>
+            <button
+              type="submit"
+              className="bg-brand-600 hover:bg-brand-700 text-white rounded-xl px-6 py-3.5 text-sm font-semibold transition-colors shadow-lg whitespace-nowrap"
+            >
+              Search jobs
+            </button>
+          </form>
+        </div>
+      </div>
 
-          <div>
-            <p className="text-xs font-medium text-gray-400 uppercase tracking-wide mb-2">Experience</p>
-            <div className="space-y-2">
-              {Object.entries(EXPERIENCE_LABELS).map(([val, label]) => (
-                <label key={val} className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer select-none">
+      {/* Content */}
+      <div className="max-w-6xl mx-auto px-6 py-8">
+        <div className="flex gap-8">
+          {/* Filter sidebar */}
+          <aside className="w-56 shrink-0 space-y-5">
+            {user?.role === 'candidate' && (
+              <FilterSection title="Visa matching">
+                <label className="flex items-center gap-2.5 text-sm text-gray-700 cursor-pointer select-none">
                   <input
-                    type="radio"
-                    name="exp"
-                    checked={experienceLevel === val}
-                    onChange={() => setParam('experienceLevel', val)}
-                    className="text-indigo-600 focus:ring-indigo-500"
+                    type="checkbox"
+                    checked={!showAll}
+                    onChange={(e) => toggleBool('showAll', !e.target.checked)}
+                    className="w-4 h-4 rounded text-brand-600 focus:ring-brand-500 border-gray-300"
                   />
-                  {label}
+                  Match my visa status
                 </label>
-              ))}
-              {experienceLevel && (
+              </FilterSection>
+            )}
+
+            <FilterSection title="Visa type">
+              <div className="space-y-2">
+                {[{ value: '', label: 'Any' }, ...Object.entries(VISA_LABELS).map(([value, label]) => ({ value, label }))].map(({ value, label }) => (
+                  <label key={value} className="flex items-center gap-2.5 text-sm text-gray-700 cursor-pointer select-none">
+                    <input
+                      type="radio"
+                      name="visa"
+                      checked={visaFilter === value}
+                      onChange={() => setParam('visaFilter', value)}
+                      className="w-4 h-4 text-brand-600 focus:ring-brand-500 border-gray-300"
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </FilterSection>
+
+            <FilterSection title="Experience">
+              <div className="space-y-2">
+                {Object.entries(EXPERIENCE_LABELS).map(([val, label]) => (
+                  <label key={val} className="flex items-center gap-2.5 text-sm text-gray-700 cursor-pointer select-none">
+                    <input
+                      type="radio"
+                      name="exp"
+                      checked={experienceLevel === val}
+                      onChange={() => setParam('experienceLevel', val)}
+                      className="w-4 h-4 text-brand-600 focus:ring-brand-500 border-gray-300"
+                    />
+                    {label}
+                  </label>
+                ))}
+                {experienceLevel && (
+                  <button onClick={() => setParam('experienceLevel', '')} className="text-xs text-brand-600 hover:underline mt-1">
+                    Clear
+                  </button>
+                )}
+              </div>
+            </FilterSection>
+
+            <div>
+              <label className="flex items-center gap-2.5 text-sm text-gray-700 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={remote}
+                  onChange={(e) => toggleBool('remote', e.target.checked)}
+                  className="w-4 h-4 rounded text-brand-600 focus:ring-brand-500 border-gray-300"
+                />
+                Remote only
+              </label>
+            </div>
+          </aside>
+
+          {/* Job list */}
+          <main className="flex-1 min-w-0">
+            {/* Active filters */}
+            {activeFilters.length > 0 && (
+              <div className="mb-4 flex flex-wrap gap-2">
+                {activeFilters.map((f, i) => (
+                  <button
+                    key={i}
+                    onClick={f.clear}
+                    className="flex items-center gap-1.5 text-xs bg-white border border-gray-300 text-gray-700 rounded-full px-3 py-1.5 hover:border-gray-400 transition-colors"
+                  >
+                    {f.label}
+                    <span className="text-gray-400 text-base leading-none">×</span>
+                  </button>
+                ))}
                 <button
-                  onClick={() => setParam('experienceLevel', '')}
-                  className="text-xs text-indigo-500 hover:underline"
+                  onClick={() => setSearchParams({})}
+                  className="text-xs text-brand-600 hover:underline px-1 py-1.5"
                 >
-                  Clear
+                  Clear all
                 </button>
-              )}
-            </div>
-          </div>
+              </div>
+            )}
 
-          <div>
-            <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={remote}
-                onChange={(e) => toggleBool('remote', e.target.checked)}
-                className="rounded text-indigo-600 focus:ring-indigo-500"
-              />
-              Remote only
-            </label>
-          </div>
-        </aside>
+            {/* Result count */}
+            {!loading && result && (
+              <p className="text-sm text-gray-500 mb-4">
+                {result.visaFilterApplied ? (
+                  <><span className="font-semibold text-gray-900">{result.total}</span> {result.total === 1 ? 'role' : 'roles'} matching your visa status</>
+                ) : (
+                  <><span className="font-semibold text-gray-900">{result.total}</span> {result.total === 1 ? 'role' : 'roles'} found</>
+                )}
+              </p>
+            )}
 
-        <main className="flex-1 min-w-0">
-          {activeFilters.length > 0 && (
-            <div className="mb-3 flex flex-wrap gap-2">
-              {activeFilters.map((f, i) => (
+            {loading ? (
+              <Skeleton />
+            ) : !result || result.jobs.length === 0 ? (
+              <div className="bg-white rounded-xl border border-gray-200 text-center py-20 text-gray-500">
+                <svg className="w-12 h-12 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <p className="font-semibold text-gray-700 mb-1">No roles found</p>
+                <p className="text-sm">Try adjusting your filters or search terms</p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {result.jobs.map((job: IJob) => (
+                  <JobCard key={job._id} job={job} />
+                ))}
+              </div>
+            )}
+
+            {result && result.totalPages > 1 && (
+              <div className="mt-8 flex items-center justify-center gap-2">
                 <button
-                  key={i}
-                  onClick={f.clear}
-                  className="flex items-center gap-1 text-xs bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-full px-3 py-1 hover:bg-indigo-100 transition-colors"
+                  onClick={() => setPage(page - 1)}
+                  disabled={page <= 1}
+                  className="px-4 py-2 text-sm bg-white border border-gray-200 rounded-lg hover:border-gray-300 disabled:opacity-40 disabled:cursor-not-allowed transition"
                 >
-                  {f.label} ×
+                  ← Previous
                 </button>
-              ))}
-            </div>
-          )}
-
-          {!loading && result && (
-            <p className="text-sm text-gray-600 mb-4">
-              {result.visaFilterApplied ? (
-                <>
-                  <span className="font-medium text-indigo-600">{result.total}</span>
-                  {' '}role{result.total !== 1 ? 's' : ''} matching your visa status
-                </>
-              ) : (
-                <>
-                  <span className="font-medium">{result.total}</span>
-                  {' '}role{result.total !== 1 ? 's' : ''} found
-                </>
-              )}
-            </p>
-          )}
-
-          {loading ? (
-            <Skeleton />
-          ) : !result || result.jobs.length === 0 ? (
-            <div className="text-center py-16 text-gray-500">
-              <div className="text-4xl mb-3">🔍</div>
-              <p className="text-base font-medium mb-1">No roles found</p>
-              <p className="text-sm">Try adjusting your filters or search terms</p>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {result.jobs.map((job: IJob) => (
-                <JobCard key={job._id} job={job} />
-              ))}
-            </div>
-          )}
-
-          {result && result.totalPages > 1 && (
-            <div className="mt-8 flex items-center justify-center gap-3">
-              <button
-                onClick={() => setPage(page - 1)}
-                disabled={page <= 1}
-                className="px-4 py-2 text-sm border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
-              >
-                ← Previous
-              </button>
-              <span className="text-sm text-gray-600">
-                Page {page} of {result.totalPages}
-              </span>
-              <button
-                onClick={() => setPage(page + 1)}
-                disabled={page >= result.totalPages}
-                className="px-4 py-2 text-sm border border-gray-200 rounded-lg hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
-              >
-                Next →
-              </button>
-            </div>
-          )}
-        </main>
+                <span className="text-sm text-gray-500 px-3">
+                  Page {page} of {result.totalPages}
+                </span>
+                <button
+                  onClick={() => setPage(page + 1)}
+                  disabled={page >= result.totalPages}
+                  className="px-4 py-2 text-sm bg-white border border-gray-200 rounded-lg hover:border-gray-300 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                >
+                  Next →
+                </button>
+              </div>
+            )}
+          </main>
+        </div>
       </div>
     </div>
   );
