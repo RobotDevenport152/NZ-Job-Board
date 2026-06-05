@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import mongoose from 'mongoose';
 import authRoutes from './routes/auth.routes';
 import jobRoutes from './routes/job.routes';
 import searchRoutes from './routes/search.routes';
@@ -27,9 +28,15 @@ app.use('/api/v1/applications', applicationRoutes);
 const PORT = process.env.PORT || 5000;
 
 if (require.main === module) {
-  app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-  });
+  mongoose
+    .connect(process.env.MONGODB_URI as string)
+    .then(() => {
+      app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+    })
+    .catch((err: unknown) => {
+      console.error('MongoDB connection error:', err);
+      process.exit(1);
+    });
 }
 
 export { app };
