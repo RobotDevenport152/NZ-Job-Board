@@ -62,13 +62,18 @@ function SkeletonDetail() {
 
 export function JobDetailPage() {
   const { id } = useParams<{ id: string }>();
+  // Remount on `id` change so loading/job/notFound reset to their initial
+  // values without needing a synchronous setState at the top of the effect.
+  return <JobDetailContent key={id} id={id} />;
+}
+
+function JobDetailContent({ id }: { id?: string }) {
   const [job, setJob] = useState<IJob | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
     if (!id) return;
-    setLoading(true);
     getJob(id)
       .then((res) => setJob(res.data as unknown as IJob))
       .catch(() => setNotFound(true))

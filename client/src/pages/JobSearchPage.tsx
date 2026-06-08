@@ -6,7 +6,7 @@ import { searchJobs } from '../api/jobs';
 import type { SearchResponse } from '../api/jobs';
 import { JobCard } from '../components/JobCard';
 import { useDebounce } from '../hooks/useDebounce';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 
 const VISA_LABELS: Record<string, string> = {
   [VisaEligibility.NZ_CITIZEN_PR]: 'NZ Citizen / PR only',
@@ -59,9 +59,6 @@ export function JobSearchPage() {
   const [heroKeyword, setHeroKeyword] = useState(keyword);
   const debouncedKeyword = useDebounce(keyword, 350);
 
-  const [result, setResult] = useState<SearchResponse | null>(null);
-  const [loading, setLoading] = useState(true);
-
   const location = searchParams.get('location') ?? '';
   const visaFilter = searchParams.get('visaFilter') ?? '';
   const experienceLevel = searchParams.get('experienceLevel') ?? '';
@@ -103,22 +100,36 @@ export function JobSearchPage() {
       next.delete('page');
       return next;
     }, { replace: true });
-  }, [debouncedKeyword]);
+  }, [debouncedKeyword, setSearchParams]);
+
+  // Tag each fetched result with the query string it answers so `loading`
+  // and `result` can be derived by comparing against the current params,
+  // instead of tracking them as separate state set synchronously in the effect.
+  const searchKey = searchParams.toString();
+  const [resultState, setResultState] = useState<{ key: string; data: SearchResponse | null } | null>(null);
+  const loading = resultState === null || resultState.key !== searchKey;
+  const result = resultState && resultState.key === searchKey ? resultState.data : null;
 
   useEffect(() => {
-    setLoading(true);
-    const params: Record<string, string | number | boolean> = { page, limit: 20 };
+    const key = searchParams.toString();
+    const params: Record<string, string | number | boolean> = {
+      page: Math.max(1, Number(searchParams.get('page') ?? '1')),
+      limit: 20,
+    };
     const kw = searchParams.get('keyword');
     if (kw) params.keyword = kw;
-    if (location) params.location = location;
-    if (visaFilter) params.visaFilter = visaFilter;
-    if (experienceLevel) params.experienceLevel = experienceLevel;
-    if (remote) params.remote = true;
-    if (showAll) params.showAll = true;
+    const loc = searchParams.get('location');
+    if (loc) params.location = loc;
+    const visa = searchParams.get('visaFilter');
+    if (visa) params.visaFilter = visa;
+    const exp = searchParams.get('experienceLevel');
+    if (exp) params.experienceLevel = exp;
+    if (searchParams.get('remote') === 'true') params.remote = true;
+    if (searchParams.get('showAll') === 'true') params.showAll = true;
+
     searchJobs(params as Parameters<typeof searchJobs>[0])
-      .then((res) => setResult(res.data as unknown as SearchResponse))
-      .catch(() => setResult(null))
-      .finally(() => setLoading(false));
+      .then((res) => setResultState({ key, data: res.data as unknown as SearchResponse }))
+      .catch(() => setResultState({ key, data: null }));
   }, [searchParams]);
 
   const handleHeroSearch = (e: React.FormEvent) => {

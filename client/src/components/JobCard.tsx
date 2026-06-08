@@ -27,6 +27,10 @@ function companyInitials(name: string): string {
     .join('');
 }
 
+function isRecentlyPosted(date: string): boolean {
+  return Date.now() - new Date(date).getTime() < 24 * 60 * 60 * 1000;
+}
+
 function relativeTime(date: string): string {
   const diff = Date.now() - new Date(date).getTime();
   const mins = Math.floor(diff / 60000);
@@ -53,7 +57,7 @@ const EXPERIENCE_LABEL: Record<string, string> = {
 
 export function JobCard({ job }: JobCardProps) {
   const salary = formatSalary(job.salaryMin, job.salaryMax);
-  const isNew = Date.now() - new Date(job.createdAt).getTime() < 24 * 60 * 60 * 1000;
+  const isNew = isRecentlyPosted(job.createdAt);
 
   return (
     <Link

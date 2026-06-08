@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import mongoose from 'mongoose';
+import { errorHandler } from './middleware/errorHandler';
 import authRoutes from './routes/auth.routes';
 import jobRoutes from './routes/job.routes';
 import searchRoutes from './routes/search.routes';
@@ -24,6 +25,8 @@ app.use('/api/v1/jobs', searchRoutes);  // /search must be before /:id
 app.use('/api/v1/jobs', jobRoutes);
 app.use('/api/v1/profiles', profileRoutes);
 app.use('/api/v1/applications', applicationRoutes);
+
+app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 

@@ -166,15 +166,27 @@ All routes are prefixed `/api/v1/`. Responses use the envelope:
 
 ---
 
-## Running Tests
+## Running Tests & Evaluation Commands
 
 ```bash
-cd server
-npm test              # run Jest with coverage
-npm run lint          # ESLint check
+# Unit / integration tests with coverage
+cd server && npm test
+
+# Linting and type-checking
+cd server && npm run lint && npx tsc --noEmit
+cd client && npx eslint src --ext .ts,.tsx && npx tsc --noEmit
+
+# Load test the visa-aware search endpoint (requires the API running and ≥100 seeded jobs)
+k6 run server/k6/search.load.test.js
+
+# Lighthouse audit of the job search page (requires a production client build being served)
+cd client && npm run build && npx serve dist -p 5173
+npx lighthouse http://localhost:5173/jobs --output json --output-path lighthouse.json
 ```
 
 Coverage targets: ≥ 70% lines and branches globally; **100% branch coverage** on `eligibility.service.ts`.
+Performance targets: k6 `p(95) < 300ms` at 50 VUs with `< 1%` failure rate; Lighthouse performance,
+accessibility and best-practices scores all ≥ 0.80.
 
 ---
 
